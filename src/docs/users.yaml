@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: 94535Bueno API
+  version: 1.0.0
+
+paths:
+  /api/users:
+    get:
+      summary: Obtener todos los usuarios
+      tags: [Users]
+      responses:
+        "200":
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  payload:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+
+    post:
+      summary: Crear un usuario
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreate"
+      responses:
+        "201":
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  payload:
+                    $ref: "#/components/schemas/User"
+        "400":
+          description: Error de validación
+
+  /api/users/{uid}:
+    get:
+      summary: Obtener usuario por ID
+      tags: [Users]
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Usuario encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  payload:
+                    $ref: "#/components/schemas/User"
+        "404":
+          description: No encontrado
+
+    put:
+      summary: Actualizar usuario por ID
+      tags: [Users]
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Usuario actualizado
+        "400":
+          description: Error de validación
+        "404":
+          description: No encontrado
+
+    delete:
+      summary: Eliminar usuario por ID
+      tags: [Users]
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Usuario eliminado
+        "404":
+          description: No encontrado
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        _id: { type: string, example: "675a1b2c3d4e5f6789012345" }
+        first_name: { type: string, example: "Omar" }
+        last_name: { type: string, example: "Bueno" }
+        email: { type: string, example: "omar@mail.com" }
+        role: { type: string, example: "user" }
+
+    UserCreate:
+      type: object
+      required: [first_name, last_name, email]
+      properties:
+        first_name: { type: string }
+        last_name: { type: string }
+        email: { type: string }
+        role: { type: string, default: "user" }
+
+    UserUpdate:
+      type: object
+      properties:
+        first_name: { type: string }
+        last_name: { type: string }
+        role: { type: string }
